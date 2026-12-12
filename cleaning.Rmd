@@ -1,0 +1,72 @@
+## Data Cleaning
+
+The data comes from the Kaggle "Used Cars Dataset" (Craigslist car and truck listings, collected in 2021):
+https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data
+
+The original file (`vehicles.csv`) has 426,880 listings and is about 1.5 GB. Kaggle has since replaced it
+with a newer version, so we cleaned the original file once and saved the result as `carlist.csv`,
+which is submitted with this report. The first chunk below shows how `carlist.csv` was made. It is not
+run when knitting (`eval = FALSE`). To re-run it, put the original `vehicles.csv` in the same folder as
+this .Rmd file. 
+
+```{r data-cleaning, eval = FALSE}
+# Read in the original Kaggle data
+# na.strings tells R to treat blank cells as missing (NA)
+cars <- read.csv("/Users/thomasboettcher/Downloads/vehicles.csv", na.strings = c("", "NA"))
+
+# Number of listings before cleaning (426,880)
+nrow(cars)
+
+#only keeping columns we need
+#some have been added for the multiple regression
+cars <- cars[, c("id", "region", "price", "year", "manufacturer", "model",
+                 "condition", "cylinders", "fuel", "odometer", "title_status",
+                 "transmission", "VIN", "drive", "type", "paint_color", "state")]
+
+# Count how many missing values are in each column
+colSums(is.na(cars))
+
+# Remove listings that are missing price, year, manufacturer, model, or odometer
+# (the other columns are allowed to be missing)
+cars <- cars[!is.na(cars$price), ]
+cars <- cars[!is.na(cars$year), ]
+cars <- cars[!is.na(cars$manufacturer), ]
+cars <- cars[!is.na(cars$model), ]
+cars <- cars[!is.na(cars$odometer), ]
+nrow(cars)
+
+# Keep asking prices from 300 USD to 100,000 USD
+# (this removes the 0 USD listings and unrealistic prices)
+cars <- cars[cars$price >= 300 & cars$price <= 100000, ]
+nrow(cars)
+
+# Keep cars made from 2000 to 2020
+cars <- cars[cars$year >= 2000 & cars$year <= 2020, ]
+nrow(cars)
+
+# Keep odometer readings from 100 to 400,000 miles
+cars <- cars[cars$odometer >= 100 & cars$odometer <= 400000, ]
+nrow(cars)
+
+# Remove repeated listings of the same car (same VIN)
+# The first listing is kept. Listings with no VIN are kept for now.
+cars <- cars[is.na(cars$VIN) | !duplicated(cars$VIN), ]
+nrow(cars)
+
+# Remove repeated listings with the same price, year, manufacturer, model, and odometer
+# (the same car posted more than once, often without a VIN)
+# First move listings that have a VIN to the top, so those are the ones we keep
+cars <- cars[order(is.na(cars$VIN)), ]
+cars <- cars[!duplicated(cars[, c("price", "year", "manufacturer", "model", "odometer")]), ]
+nrow(cars)
+
+# Sort the listings from lowest to highest odometer reading
+cars <- cars[order(cars$odometer), ]
+
+# Final sample size after cleaning
+nrow(cars)
+
+# Save the cleaned data as a smaller file to submit with the report
+write.csv(cars, "carlist.csv", row.names = FALSE)
+```
+
