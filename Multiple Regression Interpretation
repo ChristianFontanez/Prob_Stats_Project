@@ -1,0 +1,35 @@
+
+##Interpretation of results
+
+The regression uses 140,058 listings instead of the full cleaned dataset so that it has no missing values at all. 
+
+The model explains about 59% of the variation in asking prices, compared with about 28% for the model with mileage alone. The overall F-test shows that at least one predictor is associated with mean asking price. The residual SD is around 8,200 so individual listings often differ from the predicted price by several thousand dollars.
+
+##Interpretation of each coefficent 
+
+**Intercept** 
+The intercept is the predicted mean asking price for a gas, automatic sedan that is 0 years old with 0 miles. No listing in the cleaned data has under 100 miles, so this is the starting point of the equation, not a realistic prediction.
+
+**Mileage**
+Holding age, fuel type, transmission, and body type fixed, each additional 1,000 miles is associated with a mean asking price about $63.46 lower. We reject the null hypothesis that the mileage slope is 0. 
+
+**Age**
+Holding the other predictors fixed, each additional year of age is associated with a mean asking price about $995 lower. One year of age corresponds to about the same change in mean asking price as 15,700 miles.
+
+**Fuel type**
+Diesel vehicles have the largest difference, with a mean asking price about $12,421 higher than comparable gas vehicles. However, the electric estimate is based on only 542 listing, so it is less precise than the others.
+
+**Transmission**
+Manual and other transmission have slightly higher mean asking prices than automatics. These difference are small compared with the other factors though. The model cannot tell us why manuals are priced higher.
+
+**Body type (compared with sedans)**
+Body type has the largest differences in the model. Pickups (+$12,316), trucks (+$11,930), and offroad vehicles (+$11,659) have mean asking prices about $12,000 higher than sedans. Sedans were chosen as the base comparison as they are the largest group in the dataset.
+
+##Conclusion
+
+All coefficients are statistically significant at the 0.05 level. 
+
+Mileage is clearly associated with lower mean asking prices, even after accounting for other factors. However, it was not the deciding factor on price, with body type and age explaining more of the differences in asking prices than mileage. 
+
+
+
